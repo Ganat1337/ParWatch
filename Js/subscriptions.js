@@ -63,3 +63,71 @@ export function createSubscription(data) {
     renewalDate: data.renewalDate,
   };
 }
+
+// ---------- Calculations ----------
+
+/**
+ * Price per month in USD. Yearly subscriptions are divided by 12.
+ */
+export function toMonthlyUsd(priceUsd, cycle) {
+  return cycle === "yearly" ? priceUsd / 12 : priceUsd;
+}
+
+/**
+ * Total per month in USD for the whole list.
+ * (currency.js converts this one number to EGP.)
+ */
+export function getMonthlyTotalUsd(subscriptions) {
+  return subscriptions.reduce(
+    (total, sub) => total + toMonthlyUsd(sub.priceUsd, sub.cycle),
+    0,
+  );
+}
+
+// "2026-10-15" -> local Date. (new Date("2026-10-15") would be read as UTC.)
+function parseDate(dateString) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+// Adds months but keeps the day inside the month (Jan 31 + 1 month = Feb 28).
+function addMonths(date, months) {
+  const result = new Date(date.getFullYear(), date.getMonth() + months, 1);
+  const lastDay = new Date(
+    result.getFullYear(),
+    result.getMonth() + 1,
+    0,
+  ).getDate();
+  result.setDate(Math.min(date.getDate(), lastDay));
+  return result;
+}
+
+function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/**
+ * The next renewal date that is today or later.
+ * If the saved date already passed, move it forward one cycle at a time.
+ */
+export function getNextRenewal(subscription, today = new Date()) {
+  const start = parseDate(subscription.renewalDate);
+  const step = subscription.cycle === "yearly" ? 12 : 1;
+  const todayStart = startOfDay(today);
+
+  let months = 0;
+  let next = start;
+  while (next < todayStart) {
+    months += step;
+    next = addMonths(start, months);
+  }
+  return next;
+}
+
+/**
+ * Whole days from today until a date (0 = today).
+ */
+export function getDaysUntil(date, today = new Date()) {
+  const msPerDay = 24 * 60 * 60 * 1000;
+  return Math.round((startOfDay(date) - startOfDay(today)) / msPerDay);
+}
