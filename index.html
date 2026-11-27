@@ -15,18 +15,30 @@
   <body>
     <header>
       <h1>ParWatch</h1>
+      <span id="exchange-rate"></span>
       <!-- <button id="lang-toggle" type="button" aria-label="Switch language">EN / AR</button> -->
     </header>
 
     <main>
       <section id="summary">
         <h2>Monthly total</h2>
-        <p id="total-egp">0 EGP</p>
+        <p id="total-egp">—</p>
+        <p id="rate-notice" role="status" hidden></p>
+        <p class="summary-note">
+          Estimated with mid-market rates, not your bank's rate.
+        </p>
       </section>
+
+      <section id="renewal-banner" role="status" hidden></section>
 
       <section id="controls">
         <button id="add-btn" type="button">+ Add subscription</button>
         <input type="search" id="search-input" placeholder="Search..." />
+        <select id="sort-select" aria-label="Sort subscriptions">
+          <option value="renewal">Sort: Renewal date</option>
+          <option value="name">Sort: Name</option>
+          <option value="price">Sort: Monthly cost</option>
+        </select>
       </section>
 
       <section id="subscriptions">
@@ -47,21 +59,25 @@
       </section>
 
       <dialog id="add-form-dialog">
-        <form id="add-form">
+        <form id="add-form" novalidate>
           <label for="name-input">Subscription name</label>
           <input type="text" id="name-input" required />
+          <span class="field-error" id="name-error"></span>
 
           <label for="price-input">Price in USD</label>
           <input type="number" id="price-input" step="0.01" min="0" required />
+          <span class="field-error" id="price-error"></span>
 
           <label for="cycle-input">Billing cycle</label>
           <select id="cycle-input">
             <option value="monthly">Monthly</option>
             <option value="yearly">Yearly</option>
           </select>
+          <span class="field-error" id="cycle-error"></span>
 
           <label for="date-input">Next renewal date</label>
           <input type="date" id="date-input" required />
+          <span class="field-error" id="date-error"></span>
 
           <button type="submit">Save</button>
           <button type="button" id="cancel-btn">Cancel</button>
