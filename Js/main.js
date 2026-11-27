@@ -14,7 +14,7 @@ import {
 
 const RENEWAL_SOON_DAYS = 7;
 
-// ---------- State (what the page currently knows) ----------
+// ---------- State (what the page currently knows) ---------
 
 let subscriptions = []; // the list, kept in memory
 let rateInfo = null; // { rate, date, isStale } or null
