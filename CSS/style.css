@@ -50,7 +50,6 @@ header h1 {
   letter-spacing: -0.01em;
 }
 
-/* Optional exchange rate badge in header */
 #exchange-rate {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -93,6 +92,25 @@ main {
   font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--color-ink);
+}
+
+#rate-notice,
+.summary-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-forest);
+}
+
+/* --- Renewal Banner --- */
+
+#renewal-banner {
+  background: rgba(156, 74, 59, 0.12);
+  border: 1px solid var(--color-alert);
+  border-radius: 3px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  color: var(--color-alert);
+  font-size: 0.875rem;
 }
 
 /* --- Controls --- */
@@ -193,6 +211,14 @@ main {
   font-weight: 600;
 }
 
+.delete-btn {
+  background: none;
+  border: none;
+  color: var(--color-alert);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
 /* --- Add-Subscription Dialog --- */
 
 #add-form-dialog {
@@ -234,6 +260,12 @@ main {
   font-size: 0.9rem;
   background: #fbf8f1;
   color: var(--color-ink);
+}
+
+.field-error {
+  min-height: 1rem;
+  font-size: 0.78rem;
+  color: var(--color-alert);
 }
 
 #add-form button[type="submit"] {
@@ -278,13 +310,15 @@ select:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   #add-btn,
   #add-form button,
+  .delete-btn,
   #subscriptions-table tbody tr {
     transition: background-color 0.12s ease, opacity 0.12s ease;
   }
 
   #add-btn:hover,
-  #add-form button[type="submit"]:hover {
-    opacity: 0.9;
+  #add-form button[type="submit"]:hover,
+  .delete-btn:hover {
+    opacity: 0.85;
   }
 
   #add-form button[type="button"]:hover {
