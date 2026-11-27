@@ -1,0 +1,234 @@
+:root {
+  --color-bg: #15302a;
+  --color-surface: #efead9;
+  --color-ink: #1c2521;
+  --color-accent: #b08a4e;
+  --color-muted: #7c8b80;
+  --color-alert: #9c4a3b;
+
+  --font-ui: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 1.25rem;
+}
+
+header h1 {
+  margin: 0;
+  color: var(--color-surface);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+}
+
+/* --- Summary: the big total --- */
+
+#summary {
+  background: var(--color-surface);
+  border-radius: 4px;
+  padding: 1.5rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+#summary h2 {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+#total-egp {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* --- Controls --- */
+
+#controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+#add-btn {
+  background: var(--color-accent);
+  color: var(--color-surface);
+  border: none;
+  border-radius: 4px;
+  padding: 0.6rem 1rem;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+#search-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--color-muted);
+  border-radius: 4px;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+}
+
+/* --- Subscriptions: receipt-style rows, no cards --- */
+
+#subscriptions {
+  background: var(--color-surface);
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+#subscriptions-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 420px;
+}
+
+#subscriptions-table th,
+#subscriptions-table td {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(124, 139, 128, 0.3);
+  font-size: 0.9rem;
+}
+
+#subscriptions-table th {
+  color: var(--color-muted);
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+#subscriptions-table td:nth-child(2),
+#subscriptions-table td:nth-child(3) {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+#subscriptions-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.renewal-soon {
+  color: var(--color-alert);
+  font-weight: 600;
+}
+
+/* --- Add-subscription dialog --- */
+
+#add-form-dialog {
+  border: none;
+  border-radius: 6px;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  max-width: 360px;
+  width: 90%;
+}
+
+#add-form-dialog::backdrop {
+  background: rgba(21, 48, 42, 0.6);
+}
+
+#add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+#add-form label {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  margin-top: 0.6rem;
+}
+
+#add-form input,
+#add-form select {
+  border: 1px solid var(--color-muted);
+  border-radius: 4px;
+  padding: 0.55rem 0.7rem;
+  font-family: var(--font-ui);
+  background: #fff;
+  color: var(--color-ink);
+}
+
+#add-form button[type="submit"] {
+  margin-top: 1.25rem;
+  background: var(--color-accent);
+  color: var(--color-surface);
+  border: none;
+  border-radius: 4px;
+  padding: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#add-form button[type="button"] {
+  margin-top: 0.5rem;
+  background: none;
+  border: none;
+  color: var(--color-muted);
+  padding: 0.4rem;
+  cursor: pointer;
+}
+
+/* --- Accessibility: visible focus everywhere --- */
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #add-btn,
+  #add-form button {
+    transition: opacity 0.15s ease;
+  }
+  #add-btn:hover,
+  #add-form button[type="submit"]:hover {
+    opacity: 0.9;
+  }
+}
+
+/* --- Mobile --- */
+
+@media (max-width: 480px) {
+  header {
+    padding: 1.25rem 1rem;
+  }
+  #total-egp {
+    font-size: 2rem;
+  }
+  #controls {
+    flex-direction: column;
+  }
+}
