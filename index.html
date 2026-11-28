@@ -3,87 +3,280 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ParWatch</title>
+    <title>ParWatch — USD subscriptions in EGP</title>
+    <meta name="description" content="Track your USD subscriptions in Egyptian pounds. No account, saved only on your device." />
+
+    <!--
+      Runs BEFORE the page is painted: returning users get a class that hides
+      the hero in CSS, so it never flashes. Must stay inline and in <head>.
+    -->
+    <script>
+      try {
+        var saved = JSON.parse(localStorage.getItem("parwatch-subscriptions"));
+        if (Array.isArray(saved) && saved.length > 0) {
+          document.documentElement.classList.add("has-subscriptions");
+        }
+      } catch (e) {
+        /* no storage or bad data: keep the hero */
+      }
+    </script>
+
+    <meta name="theme-color" content="#0E1512" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ParWatch — USD subscriptions in EGP" />
+    <meta property="og:description" content="See what your dollar subscriptions really cost in Egyptian pounds." />
+    <meta property="og:url" content="https://ganat1337.github.io/ParWatch/" />
+    <meta property="og:image" content="https://ganat1337.github.io/ParWatch/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ganat1337.github.io/ParWatch/assets/og-image.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <header>
-      <h1>ParWatch</h1>
-      <span id="exchange-rate"></span>
-      <!-- <button id="lang-toggle" type="button" aria-label="Switch language">EN / AR</button> -->
+    <div class="ambient" aria-hidden="true">
+      <span class="blob blob-gold"></span>
+      <span class="blob blob-forest"></span>
+    </div>
+
+    <header id="site-header">
+      <div class="header-inner">
+        <a id="brand-link" class="brand" href="#hero" aria-controls="hero" aria-expanded="true">ParWatch</a>
+        <nav aria-label="Sections">
+          <a class="pill" href="#how">How it works</a>
+          <a class="pill" href="#dashboard">Ledger</a>
+          <a class="pill" href="#about">About</a>
+        </nav>
+        <div class="header-live">
+          <span id="exchange-rate" aria-live="polite"></span>
+          <span class="live-pill" id="live-total">Monthly ≈ —</span>
+        </div>
+      </div>
     </header>
 
     <main>
-      <section id="summary">
-        <h2>Monthly total</h2>
-        <p id="total-egp">—</p>
-        <p id="rate-notice" role="status" hidden></p>
-        <p class="summary-note">
-          Estimated with mid-market rates, not your bank's rate.
+      <div id="hero">
+        <section class="hero-top" aria-labelledby="hero-title">
+          <span class="pointer-glow" aria-hidden="true"></span>
+          <div class="hero-copy">
+            <p class="eyebrow">USD → EGP · Subscription Ledger</p>
+            <h1 id="hero-title" class="is-pending">Watch every subscription. Own every pound.</h1>
+            <p class="hero-lead">
+              Live mid-market rates, renewal alerts, and a true monthly total — no bank login required.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-hero" id="start-btn" href="#dashboard">Start tracking</a>
+              <a class="btn btn-ghost btn-hero" href="#how">See how it works</a>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <svg class="orbit" viewBox="0 0 320 320">
+              <circle class="orbit-outer" cx="160" cy="160" r="120" />
+              <circle class="orbit-inner" cx="160" cy="160" r="86" />
+              <g class="coin coin-usd">
+                <circle cx="110" cy="110" r="30" />
+                <text x="110" y="117">$</text>
+              </g>
+              <g class="coin coin-egp">
+                <circle cx="215" cy="150" r="22" />
+                <text x="215" y="155">E£</text>
+              </g>
+              <g class="coin coin-dot">
+                <circle cx="170" cy="220" r="16" />
+              </g>
+              <path class="orbit-link" d="M110 110L215 150" />
+            </svg>
+          </div>
+        </section>
+
+        <section id="how" aria-labelledby="how-title">
+          <div class="how-heading">
+            <h2 id="how-title">How it works</h2>
+            <span class="badge">3 steps</span>
+          </div>
+          <ol class="steps">
+            <li class="glass step">
+              <span class="step-index">01</span>
+              <h3>Add</h3>
+              <p>Log each USD subscription, cycle, and renewal date.</p>
+            </li>
+            <li class="glass step">
+              <span class="step-index">02</span>
+              <h3>Convert</h3>
+              <p>Live mid-market rates turn it into real EGP, instantly.</p>
+            </li>
+            <li class="glass step">
+              <span class="step-index">03</span>
+              <h3>Track</h3>
+              <p>Renewals, trends, and totals — always current.</p>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <div id="dashboard" tabindex="-1">
+        <div class="overview">
+          <section id="summary" class="ledger">
+            <h2>Monthly total</h2>
+            <p id="total-egp" class="money">—</p>
+            <dl class="yearly">
+              <dt>Yearly projection</dt>
+              <dd id="yearly-egp" class="money">—</dd>
+            </dl>
+            <p id="rate-notice" role="status" hidden></p>
+            <p class="summary-note">
+              Estimated with mid-market rates, not your bank's rate.
+            </p>
+          </section>
+
+          <section id="simulator" class="ledger" aria-labelledby="simulator-title">
+            <h2 id="simulator-title">What-if rate</h2>
+            <label for="sim-input">If 1 USD cost this many EGP</label>
+            <input type="number" id="sim-input" class="money" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 60" />
+            <dl>
+              <div><dt>Monthly</dt><dd id="sim-monthly" class="money">—</dd></div>
+              <div><dt>Yearly</dt><dd id="sim-yearly" class="money">—</dd></div>
+            </dl>
+            <p id="sim-note" role="status">A preview only. Nothing is saved.</p>
+          </section>
+        </div>
+
+        <section id="renewal-banner" role="status" hidden></section>
+
+        <section id="controls" aria-label="Ledger controls">
+          <div class="control-row">
+            <button id="add-btn" class="btn btn-primary" type="button">+ Add subscription</button>
+            <input type="search" id="search-input" placeholder="Search..." aria-label="Search by name" />
+            <select id="sort-select" aria-label="Sort subscriptions">
+              <option value="renewal">Sort: Renewal date</option>
+              <option value="name">Sort: Name</option>
+              <option value="price">Sort: Monthly cost</option>
+            </select>
+          </div>
+          <div class="control-row control-row-secondary">
+            <div id="tag-chips" role="group" aria-label="Filter by category"></div>
+            <div class="backup-actions">
+              <button id="export-btn" class="btn btn-ghost btn-small" type="button">Export backup</button>
+              <button id="import-btn" class="btn btn-ghost btn-small" type="button">Import backup</button>
+              <input type="file" id="import-input" accept=".json,application/json" hidden />
+            </div>
+          </div>
+          <p id="backup-message" role="status" hidden></p>
+        </section>
+
+        <section id="subscriptions" class="ledger" aria-label="Subscriptions">
+          <div class="table-scroll">
+            <table id="subscriptions-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Price</th>
+                  <th>In EGP</th>
+                  <th>Renews</th>
+                  <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="subscriptions-body">
+                <!-- rows added by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="empty-state" hidden>
+            <svg viewBox="0 0 120 140" aria-hidden="true">
+              <path class="receipt-paper" d="M24 10h72v120l-9-7-9 7-9-7-9 7-9-7-9 7-9-7-9 7z" />
+              <path class="receipt-lines" d="M38 34h44M38 52h28M74 52h8M38 68h22M74 68h8M38 84h32M74 84h8" />
+              <circle class="receipt-badge" cx="88" cy="108" r="18" />
+              <path class="receipt-plus" d="M88 99v18M79 108h18" />
+            </svg>
+            <p>No subscriptions yet.</p>
+            <button id="empty-add-btn" class="btn btn-primary" type="button">+ Add your first subscription</button>
+          </div>
+        </section>
+
+        <section id="history" class="ledger" aria-labelledby="history-title">
+          <div class="history-head">
+            <h2 id="history-title">Monthly USD history</h2>
+            <span class="badge" id="history-badge" hidden></span>
+          </div>
+          <p class="history-note">Monthly total in USD, saved on your first visit of each month. Last 12 saved months.</p>
+          <div id="history-chart"></div>
+        </section>
+      </div>
+
+      <section id="about" aria-labelledby="about-title">
+        <h2 id="about-title" class="section-title">About</h2>
+        <p>
+          ParWatch is a calm, local-first ledger for people who earn in EGP and
+          pay for software, streaming and AI tools in USD. Your list stays in
+          this browser. The only data it fetches from a rate service is the
+          exchange rate. Export a backup to keep a copy.
         </p>
       </section>
-
-      <section id="renewal-banner" role="status" hidden></section>
-
-      <section id="controls">
-        <button id="add-btn" type="button">+ Add subscription</button>
-        <input type="search" id="search-input" placeholder="Search..." />
-        <select id="sort-select" aria-label="Sort subscriptions">
-          <option value="renewal">Sort: Renewal date</option>
-          <option value="name">Sort: Name</option>
-          <option value="price">Sort: Monthly cost</option>
-        </select>
-      </section>
-
-      <section id="subscriptions">
-        <table id="subscriptions-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Price</th>
-              <th>In EGP</th>
-              <th>Renews</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="subscriptions-body">
-            <!-- rows added by JS -->
-          </tbody>
-        </table>
-      </section>
-
-      <dialog id="add-form-dialog">
-        <form id="add-form" novalidate>
-          <label for="name-input">Subscription name</label>
-          <input type="text" id="name-input" required />
-          <span class="field-error" id="name-error"></span>
-
-          <label for="price-input">Price in USD</label>
-          <input type="number" id="price-input" step="0.01" min="0" required />
-          <span class="field-error" id="price-error"></span>
-
-          <label for="cycle-input">Billing cycle</label>
-          <select id="cycle-input">
-            <option value="monthly">Monthly</option>
-            <option value="yearly">Yearly</option>
-          </select>
-          <span class="field-error" id="cycle-error"></span>
-
-          <label for="date-input">Next renewal date</label>
-          <input type="date" id="date-input" required />
-          <span class="field-error" id="date-error"></span>
-
-          <button type="submit">Save</button>
-          <button type="button" id="cancel-btn">Cancel</button>
-        </form>
-      </dialog>
     </main>
+
+    <footer>
+      <p>
+        Built by Ganat1337 ·
+        <a href="https://github.com/Ganat1337/ParWatch" rel="noopener">GitHub repository</a>
+        · Last updated <time datetime="2026-11-28">28 November 2026</time>
+      </p>
+    </footer>
+
+    <dialog id="add-form-dialog" class="sheet" aria-labelledby="form-title">
+      <form id="add-form" novalidate>
+        <h2 id="form-title">Add subscription</h2>
+
+        <label for="name-input">Subscription name</label>
+        <input type="text" id="name-input" required autofocus aria-describedby="name-error" />
+        <span class="field-error" id="name-error"></span>
+
+        <label for="price-input">Price in USD</label>
+        <input type="number" id="price-input" step="0.01" min="0" required aria-describedby="price-error" />
+        <span class="field-error" id="price-error"></span>
+
+        <label for="cycle-input">Billing cycle</label>
+        <select id="cycle-input" aria-describedby="cycle-error">
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+        <span class="field-error" id="cycle-error"></span>
+
+        <label for="date-input">Next renewal date</label>
+        <input type="date" id="date-input" required aria-describedby="date-error" />
+        <span class="field-error" id="date-error"></span>
+
+        <label for="tag-input">Category (optional)</label>
+        <input type="text" id="tag-input" list="tag-options" maxlength="24" autocomplete="off" />
+        <datalist id="tag-options"></datalist>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" id="cancel-btn" class="btn btn-text">Cancel</button>
+      </form>
+    </dialog>
+
+    <dialog id="import-confirm-dialog" class="sheet" aria-labelledby="import-title">
+      <h2 id="import-title">Replace your list?</h2>
+      <dl class="import-counts">
+        <div><dt>Current</dt><dd id="import-current" class="money"></dd></div>
+        <div><dt>In backup</dt><dd id="import-incoming" class="money"></dd></div>
+      </dl>
+      <p>Importing replaces your current list. Export it first if you want to keep it.</p>
+      <button type="button" id="import-confirm-btn" class="btn btn-primary">Replace list</button>
+      <button type="button" id="import-cancel-btn" class="btn btn-text" autofocus>Cancel</button>
+    </dialog>
 
     <script type="module" src="js/main.js"></script>
   </body>
