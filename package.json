@@ -1,0 +1,11 @@
+{
+  "name": "parwatch",
+  "private": true,
+  "description": "USD subscription tracker in EGP. The app has no runtime dependencies.",
+  "scripts": {
+    "icons": "node build/generate-icons.js"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.0"
+  }
+}
