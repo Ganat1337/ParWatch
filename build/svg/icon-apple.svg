@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- iOS rounds the corners itself, so the background is a full square -->
+  <rect width="512" height="512" fill="#0E1512"/>
+  <path d="M136 80h240v352l-30-22-30 22-30-22-30 22-30-22-30 22-30-22-30 22z" fill="#F7F3EA"/><path d="M180 140h152M180 188h96" stroke="#3E5A3F" stroke-width="22" stroke-linecap="round" fill="none"/><path d="M180 330l52-52 40 34 60-76" stroke="#C9A227" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="332" cy="236" r="24" fill="#C9A227"/>
+</svg>
