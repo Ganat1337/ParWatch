@@ -957,6 +957,20 @@ input.money {
   stroke-linejoin: round;
 }
 
+.chart-baseline {
+  stroke: var(--color-border);
+}
+
+.chart-bar {
+  fill: var(--color-accent);
+  stroke: var(--color-forest);
+}
+
+.chart-value {
+  fill: var(--color-ink);
+  font: 600 14px var(--font-mono);
+}
+
 .chart-dot {
   fill: var(--color-ink);
 }
@@ -1210,6 +1224,12 @@ footer a {
     transition: max-height 0.3s ease;
   }
 
+  .chart-bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: bar-grow 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
   #subscriptions-table tr.is-entering {
     animation: row-in 0.45s ease both;
   }
@@ -1264,6 +1284,12 @@ footer a {
   }
   to {
     background-position: -100% 0;
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
   }
 }
 

@@ -19,25 +19,6 @@ A minimalist USD-to-EGP subscription tracker that converts recurring bills at li
 - **Local-First Storage:** Persists data in `localStorage` with automatic backup recovery if stored JSON is corrupted.
 - **Accessible Motion:** Respects `prefers-reduced-motion`.
 
-## Run Locally
-
-ES modules and the service worker need a server (not `file://`):
-
-```bash
-python -m http.server 8000
-```
-
-The app has no runtime dependencies and no build step.
-
-## Icons & Social Image
-
-PNGs are generated from the SVG files in `build/svg/` and committed to the repo. Rebuild them only after editing an SVG (`sharp` is a dev-only dependency):
-
-```bash
-npm install
-npm run icons
-```
-
 ## Service Worker
 
 When you add, remove or rename an app file, update `SHELL` in `sw.js` and bump `CACHE_NAME`. After a deploy, returning visitors see edits on their second load.
@@ -49,7 +30,6 @@ ParWatch/
 ├── index.html
 ├── manifest.webmanifest
 ├── sw.js
-├── package.json
 ├── css/style.css
 ├── js/
 │   ├── main.js
@@ -63,7 +43,6 @@ ParWatch/
 │   ├── motion.js
 │   └── pwa.js
 ├── build/
-│   ├── generate-icons.js
 │   └── svg/
 ├── assets/
 │   ├── icons/

@@ -144,7 +144,41 @@ export function createHistoryChart(container, history) {
       svg.append(line);
     }
 
-    history.forEach((point, i) => {
+    // One month can't make a line, so show it as a bar with its value.
+    const single = history.length === 1;
+    if (single) {
+      const [point] = history;
+      const barWidth = Math.min(96, plotW / 2);
+      svg.append(
+        el("line", {
+          class: "chart-baseline",
+          x1: PAD.left,
+          x2: PAD.left + plotW,
+          y1: y(0),
+          y2: y(0),
+        }),
+        el("rect", {
+          class: "chart-bar",
+          x: x(0) - barWidth / 2,
+          y: y(point.totalUsd),
+          width: barWidth,
+          height: y(0) - y(point.totalUsd),
+          rx: 4,
+        }),
+        el(
+          "text",
+          {
+            class: "chart-value",
+            x: x(0),
+            y: y(point.totalUsd) - 10,
+            "text-anchor": "middle",
+          },
+          usd.format(point.totalUsd),
+        ),
+      );
+    }
+
+    (single ? [] : history).forEach((point, i) => {
       const dot = el("circle", {
         class: "chart-dot",
         cx: x(i),
@@ -162,7 +196,8 @@ export function createHistoryChart(container, history) {
     if (history.length === 1) {
       const note = document.createElement("p");
       note.className = "chart-note";
-      note.textContent = `${formatMonth(history[0].month)}: ${usd.format(history[0].totalUsd)}. This is your first month. A line needs two months, so it starts next month when you open ParWatch.`;
+      note.textContent =
+        "This is your first saved month. It turns into a line once a second month is saved: open ParWatch next month.";
       container.append(note);
     }
   }
