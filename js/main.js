@@ -13,8 +13,8 @@ import {
 } from "./subscriptions.js";
 import { ALL_TAGS, getTag, listTags, withTag } from "./tags.js";
 import { buildBackup, parseBackup, MAX_BACKUP_BYTES } from "./backup.js";
-import { recordMonthlySnapshot, toMonthKey } from "./history.js";
-import { createHistoryChart } from "./chart.js";
+import { buildForecast, toMonthKey } from "./forecast.js";
+import { createPaymentsChart } from "./chart.js";
 import {
   prefersReducedMotion,
   createTypewriter,
@@ -38,7 +38,7 @@ let activeTag = ALL_TAGS;
 let editingId = null; // id being edited, or null when adding
 let enteringId = null; // id of a just-added row (gets the enter animation)
 let pendingImport = null; // validated list waiting for confirmation
-let updateChart = null; // set once the history chart exists
+let updateChart = null; // set once the payments chart exists
 const deletingIds = new Set(); // rows currently fading out
 
 // ---------- Elements ----------
@@ -393,24 +393,15 @@ function renderBanner() {
   bannerEl.hidden = false;
 }
 
-// Saves this month's total and shows it on the chart.
-function renderHistory() {
-  const history = recordMonthlySnapshot(
-    getMonthlyTotalUsd(subscriptions),
-    subscriptions.length,
-  );
+function renderForecast() {
+  const forecast = buildForecast(subscriptions);
 
-  if (updateChart) updateChart(history);
-  else updateChart = createHistoryChart(byId("history-chart"), history);
-
-  const badge = byId("history-badge");
-  badge.hidden = history.length === 0;
-  badge.textContent =
-    history.length === 1 ? "1 month" : `Last ${history.length} months`;
+  if (updateChart) updateChart(forecast);
+  else updateChart = createPaymentsChart(byId("payments-chart"), forecast);
 }
 
 function render() {
-  renderHistory();
+  renderForecast();
   renderChips();
   renderTable();
   renderTotals();
@@ -729,7 +720,7 @@ async function init() {
   setupNavigation();
 
   setupScrollReveal(
-    document.querySelectorAll("#how, .overview, #subscriptions, #history, #about"),
+    document.querySelectorAll("#how, .overview, #subscriptions, #payments, #about"),
   );
   setupParallax(document.querySelector(".hero-top"));
   registerServiceWorker();

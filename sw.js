@@ -5,7 +5,7 @@
 // fallback to the last saved rate.
 
 // Bump this when you add, remove or rename a file in SHELL.
-const CACHE_NAME = "parwatch-shell-v4";
+const CACHE_NAME = "parwatch-shell-v5";
 const FONT_CACHE = "parwatch-fonts-v1";
 
 const SHELL = [
@@ -18,7 +18,7 @@ const SHELL = [
   "./js/currency.js",
   "./js/tags.js",
   "./js/backup.js",
-  "./js/history.js",
+  "./js/forecast.js",
   "./js/chart.js",
   "./js/motion.js",
   "./js/pwa.js",

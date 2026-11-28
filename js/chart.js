@@ -1,5 +1,5 @@
 // js/chart.js
-// Draws the spending history as an SVG line that traces itself.
+// Draws the upcoming payments as an SVG line that traces itself.
 
 import { prefersReducedMotion } from "./motion.js";
 
@@ -14,14 +14,15 @@ const usd = new Intl.NumberFormat("en-US", {
   currency: "USD",
   maximumFractionDigits: 2,
 });
-const monthLabel = new Intl.DateTimeFormat("en-US", {
+const shortMonth = new Intl.DateTimeFormat("en-US", { month: "short" });
+const longMonth = new Intl.DateTimeFormat("en-US", {
   month: "short",
-  year: "2-digit",
+  year: "numeric",
 });
 
-function formatMonth(key) {
+function formatMonth(key, formatter = longMonth) {
   const [year, month] = key.split("-").map(Number);
-  return monthLabel.format(new Date(year, month - 1, 1));
+  return formatter.format(new Date(year, month - 1, 1));
 }
 
 function el(name, attributes = {}, text) {
@@ -38,7 +39,7 @@ function el(name, attributes = {}, text) {
  * it comes back into view, and re-measures when its width changes.
  * Returns a function that updates the data.
  */
-export function createHistoryChart(container, history) {
+export function createPaymentsChart(container, data) {
   let line = null;
   let visible = false;
   let width = 0;
@@ -76,23 +77,22 @@ export function createHistoryChart(container, history) {
     line = null;
     width = Math.round(container.clientWidth);
 
-    if (history.length === 0) {
+    const total = data.reduce((sum, p) => sum + p.totalUsd, 0);
+
+    if (total === 0) {
       const note = document.createElement("p");
       note.className = "no-data";
       note.textContent =
-        "No history yet. Add a subscription to start this month's total.";
+        "No upcoming payments. Add a subscription to see the next 12 months.";
       container.replaceChildren(note);
       return;
     }
 
     const plotW = Math.max(width - PAD.left - PAD.right, 50);
     const plotH = HEIGHT - PAD.top - PAD.bottom;
-    const max =
-      Math.ceil(Math.max(...history.map((p) => p.totalUsd)) * 1.15) || 1;
+    const max = Math.ceil(Math.max(...data.map((p) => p.totalUsd)) * 1.15);
 
-    const x = (i) =>
-      PAD.left +
-      (history.length === 1 ? plotW / 2 : (i * plotW) / (history.length - 1));
+    const x = (i) => PAD.left + (i * plotW) / (data.length - 1);
     const y = (value) => PAD.top + plotH - (value / max) * plotH;
 
     const svg = el("svg", {
@@ -100,7 +100,7 @@ export function createHistoryChart(container, history) {
       width,
       height: HEIGHT,
       role: "img",
-      "aria-label": `Monthly spending in USD. ${history
+      "aria-label": `Upcoming payments in USD. ${data
         .map((p) => `${formatMonth(p.month)}: ${usd.format(p.totalUsd)}`)
         .join(", ")}.`,
     });
@@ -111,10 +111,12 @@ export function createHistoryChart(container, history) {
       el("text", { class: "chart-label", x: 4, y: HEIGHT - 30 }, "$0"),
     );
 
-    // X axis: skip labels when there isn't room (the newest is always shown)
-    const every = Math.max(1, Math.ceil((history.length * 54) / plotW));
-    history.forEach((point, i) => {
-      if ((history.length - 1 - i) % every !== 0) return;
+    // X axis: skip labels when there isn't room. The year is shown on the
+    // first label and on January.
+    const every = Math.max(1, Math.ceil((data.length * 54) / plotW));
+    data.forEach((point, i) => {
+      if (i % every !== 0) return;
+      const withYear = i === 0 || point.month.endsWith("-01");
       svg.append(
         el(
           "text",
@@ -124,61 +126,22 @@ export function createHistoryChart(container, history) {
             y: HEIGHT - 8,
             "text-anchor": "middle",
           },
-          formatMonth(point.month),
+          formatMonth(point.month, withYear ? longMonth : shortMonth),
         ),
       );
     });
 
-    if (history.length > 1) {
-      const points = history.map((p, i) => `${x(i)},${y(p.totalUsd)}`);
-      svg.append(
-        el("path", {
-          class: "chart-area",
-          d: `M${x(0)},${y(0)} L${points.join(" ")} L${x(history.length - 1)},${y(0)} Z`,
-        }),
-      );
-      line = el("polyline", {
-        class: "chart-line",
-        points: points.join(" "),
-      });
-      svg.append(line);
-    }
+    const points = data.map((p, i) => `${x(i)},${y(p.totalUsd)}`);
+    line = el("polyline", { class: "chart-line", points: points.join(" ") });
+    svg.append(
+      el("path", {
+        class: "chart-area",
+        d: `M${x(0)},${y(0)} L${points.join(" ")} L${x(data.length - 1)},${y(0)} Z`,
+      }),
+      line,
+    );
 
-    // One month can't make a line, so show it as a bar with its value.
-    const single = history.length === 1;
-    if (single) {
-      const [point] = history;
-      const barWidth = Math.min(96, plotW / 2);
-      svg.append(
-        el("line", {
-          class: "chart-baseline",
-          x1: PAD.left,
-          x2: PAD.left + plotW,
-          y1: y(0),
-          y2: y(0),
-        }),
-        el("rect", {
-          class: "chart-bar",
-          x: x(0) - barWidth / 2,
-          y: y(point.totalUsd),
-          width: barWidth,
-          height: y(0) - y(point.totalUsd),
-          rx: 4,
-        }),
-        el(
-          "text",
-          {
-            class: "chart-value",
-            x: x(0),
-            y: y(point.totalUsd) - 10,
-            "text-anchor": "middle",
-          },
-          usd.format(point.totalUsd),
-        ),
-      );
-    }
-
-    (single ? [] : history).forEach((point, i) => {
+    data.forEach((point, i) => {
       const dot = el("circle", {
         class: "chart-dot",
         cx: x(i),
@@ -191,15 +154,13 @@ export function createHistoryChart(container, history) {
       svg.append(dot);
     });
 
-    container.replaceChildren(svg);
+    // The numbers in words, so they're readable without hovering.
+    const biggest = data.reduce((a, b) => (b.totalUsd > a.totalUsd ? b : a));
+    const summary = document.createElement("p");
+    summary.className = "chart-note";
+    summary.textContent = `12-month total: ${usd.format(total)}. Highest month: ${formatMonth(biggest.month)} (${usd.format(biggest.totalUsd)}).`;
 
-    if (history.length === 1) {
-      const note = document.createElement("p");
-      note.className = "chart-note";
-      note.textContent =
-        "This is your first saved month. It turns into a line once a second month is saved: open ParWatch next month.";
-      container.append(note);
-    }
+    container.replaceChildren(svg, summary);
   }
 
   draw();
@@ -229,9 +190,9 @@ export function createHistoryChart(container, history) {
   observer.observe(container);
 
   /** Redraws with new data. Returns nothing. */
-  return function update(nextHistory) {
-    if (JSON.stringify(nextHistory) === JSON.stringify(history)) return;
-    history = nextHistory;
+  return function update(nextData) {
+    if (JSON.stringify(nextData) === JSON.stringify(data)) return;
+    data = nextData;
     cancelAnimationFrame(frame);
     draw();
     if (!line) return;
