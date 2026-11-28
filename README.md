@@ -13,7 +13,7 @@ A minimalist USD-to-EGP subscription tracker that converts recurring bills at li
 - **What-If Rate:** Preview totals at a hypothetical exchange rate. Nothing is saved.
 - **Add, Edit, Delete & Categories:** Optional tags with filter chips. Untagged items show as `Uncategorized`.
 - **Renewal Alerts:** Highlights renewals within 7 days and advances past dates to the next billing cycle.
-- **Spending History:** One USD snapshot per month (last 12), drawn as an SVG line.
+- **Spending History:** One USD total per month (last 12). The current month follows your edits; past months stay fixed.
 - **JSON Backup:** Export, and import with validation and a confirmation step.
 - **Installable PWA:** Works offline after the first visit, using the last saved rate.
 - **Local-First Storage:** Persists data in `localStorage` with automatic backup recovery if stored JSON is corrupted.

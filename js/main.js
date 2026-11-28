@@ -21,7 +21,7 @@ import {
   setupScrollReveal,
   setupParallax,
 } from "./motion.js";
-import { registerServiceWorker } from "./pwa.js";
+import { registerServiceWorker, setupInstallButton } from "./pwa.js";
 
 const RENEWAL_SOON_DAYS = 7;
 const DELETE_TIMEOUT_MS = 500; // safety net if transitionend never fires
@@ -38,6 +38,7 @@ let activeTag = ALL_TAGS;
 let editingId = null; // id being edited, or null when adding
 let enteringId = null; // id of a just-added row (gets the enter animation)
 let pendingImport = null; // validated list waiting for confirmation
+let updateChart = null; // set once the history chart exists
 const deletingIds = new Set(); // rows currently fading out
 
 // ---------- Elements ----------
@@ -392,7 +393,24 @@ function renderBanner() {
   bannerEl.hidden = false;
 }
 
+// Saves this month's total and shows it on the chart.
+function renderHistory() {
+  const history = recordMonthlySnapshot(
+    getMonthlyTotalUsd(subscriptions),
+    subscriptions.length,
+  );
+
+  if (updateChart) updateChart(history);
+  else updateChart = createHistoryChart(byId("history-chart"), history);
+
+  const badge = byId("history-badge");
+  badge.hidden = history.length === 0;
+  badge.textContent =
+    history.length === 1 ? "1 month" : `Last ${history.length} months`;
+}
+
 function render() {
+  renderHistory();
   renderChips();
   renderTable();
   renderTotals();
@@ -710,22 +728,12 @@ async function init() {
   render(); // show the table right away (EGP column shows a skeleton)
   setupNavigation();
 
-  const spending = recordMonthlySnapshot(
-    getMonthlyTotalUsd(subscriptions),
-    subscriptions.length,
-  );
-  createHistoryChart(byId("history-chart"), spending);
-  if (spending.length > 0) {
-    byId("history-badge").textContent =
-      spending.length === 1 ? "1 month" : `Last ${spending.length} months`;
-    byId("history-badge").hidden = false;
-  }
-
   setupScrollReveal(
     document.querySelectorAll("#how, .overview, #subscriptions, #history, #about"),
   );
   setupParallax(document.querySelector(".hero-top"));
   registerServiceWorker();
+  setupInstallButton(byId("install-btn"), byId("install-dialog"));
 
   rateInfo = await getUsdToEgpRate(); // network, can take a while
   rateLoaded = true;
