@@ -581,7 +581,7 @@ html.has-subscriptions #hero:not(.is-expanded) {
 
 #summary h2,
 #simulator h2,
-#history h2,
+#payments h2,
 .yearly dt,
 .import-counts dt,
 #simulator dt {
@@ -626,7 +626,7 @@ html.has-subscriptions #hero:not(.is-expanded) {
 
 #simulator label,
 #sim-note,
-.history-note,
+.payments-note,
 .chart-note {
   font-size: 0.78rem;
   color: var(--color-forest);
@@ -903,38 +903,27 @@ input.money {
 
 /* ---------- History chart ---------- */
 
-#history {
+#payments {
   margin-top: var(--space-6);
   border-top: 3px solid var(--color-accent);
   padding: var(--space-8);
 }
 
-.history-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+#payments .chart-note {
+  margin-top: var(--space-3);
 }
 
-#history h2 {
+#payments h2 {
   font-family: var(--font-mono);
   font-weight: 400;
   letter-spacing: 0.1em;
 }
 
-#history .badge {
-  background: rgba(11, 15, 13, 0.06);
-  border-color: rgba(11, 15, 13, 0.12);
-  color: var(--color-ink);
-  text-transform: none;
-}
-
-.history-note {
+.payments-note {
   margin: var(--space-2) 0 var(--space-4);
 }
 
-#history-chart svg {
+#payments-chart svg {
   display: block;
   max-width: 100%;
 }
@@ -1339,7 +1328,7 @@ footer a {
     padding: 4px var(--space-3);
   }
 
-  #history {
+  #payments {
     padding: var(--space-6) var(--space-4);
   }
 
