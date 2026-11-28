@@ -9,25 +9,67 @@ A minimalist USD-to-EGP subscription tracker that converts recurring bills at li
 ## Features
 
 - **Live USD → EGP Conversion:** Fetches current mid-market rates via `fawazahmed0/exchange-api` with fallback mirrors and offline `localStorage` caching.
-- **True Monthly Total:** Normalizes yearly plans (`/ 12`) into a single monthly EGP figure.
-- **Renewal Alerts:** Highlights subscriptions renewing soon and automatically advances past renewal dates to the next billing cycle.
-- **Search & Sort:** Filter subscriptions by name and sort by renewal date or price.
+- **Monthly Total & Yearly Projection:** Normalizes yearly plans (`/ 12`) into a single monthly EGP figure.
+- **What-If Rate:** Preview totals at a hypothetical exchange rate. Nothing is saved.
+- **Add, Edit, Delete & Categories:** Optional tags with filter chips. Untagged items show as `Uncategorized`.
+- **Renewal Alerts:** Highlights renewals within 7 days and advances past dates to the next billing cycle.
+- **Spending History:** One USD snapshot per month (last 12), drawn as an SVG line.
+- **JSON Backup:** Export, and import with validation and a confirmation step.
+- **Installable PWA:** Works offline after the first visit, using the last saved rate.
 - **Local-First Storage:** Persists data in `localStorage` with automatic backup recovery if stored JSON is corrupted.
+- **Accessible Motion:** Respects `prefers-reduced-motion`.
+
+## Run Locally
+
+ES modules and the service worker need a server (not `file://`):
+
+```bash
+python -m http.server 8000
+```
+
+The app has no runtime dependencies and no build step.
+
+## Icons & Social Image
+
+PNGs are generated from the SVG files in `build/svg/` and committed to the repo. Rebuild them only after editing an SVG (`sharp` is a dev-only dependency):
+
+```bash
+npm install
+npm run icons
+```
+
+## Service Worker
+
+When you add, remove or rename an app file, update `SHELL` in `sw.js` and bump `CACHE_NAME`. After a deploy, returning visitors see edits on their second load.
 
 ## Structure
 
 ```text
 ParWatch/
 ├── index.html
-├── css/
-│   └── style.css
+├── manifest.webmanifest
+├── sw.js
+├── package.json
+├── css/style.css
 ├── js/
 │   ├── main.js
-│   ├── subscriptions.js
-│   ├── currency.js
-│   └── storage.js
+│   ├── subscriptions.js   (core)
+│   ├── currency.js        (core)
+│   ├── storage.js         (core)
+│   ├── tags.js
+│   ├── backup.js
+│   ├── history.js
+│   ├── chart.js
+│   ├── motion.js
+│   └── pwa.js
+├── build/
+│   ├── generate-icons.js
+│   └── svg/
 ├── assets/
+│   ├── icons/
+│   ├── favicon.svg
+│   ├── favicon-32.png
+│   ├── og-image.png
 │   └── preview.png
-└── docs/
-    └── idea.md
+└── docs/idea.md
 ```
