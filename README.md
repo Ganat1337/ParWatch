@@ -19,9 +19,6 @@ A minimalist USD-to-EGP subscription tracker that converts recurring bills at li
 - **Local-First Storage:** Persists data in `localStorage` with automatic backup recovery if stored JSON is corrupted.
 - **Accessible Motion:** Respects `prefers-reduced-motion`.
 
-## Service Worker
-
-When you add, remove or rename an app file, update `SHELL` in `sw.js` and bump `CACHE_NAME`. After a deploy, returning visitors see edits on their second load.
 
 ## Structure
 
