@@ -36,6 +36,7 @@ function el(name, attributes = {}, text) {
 /**
  * Sets up the chart inside `container`. It draws itself again every time
  * it comes back into view, and re-measures when its width changes.
+ * Returns a function that updates the data.
  */
 export function createHistoryChart(container, history) {
   let line = null;
@@ -79,7 +80,7 @@ export function createHistoryChart(container, history) {
       const note = document.createElement("p");
       note.className = "no-data";
       note.textContent =
-        "No history yet. After you add a subscription, your first monthly snapshot is saved the next time you open ParWatch.";
+        "No history yet. Add a subscription to start this month's total.";
       container.replaceChildren(note);
       return;
     }
@@ -161,7 +162,7 @@ export function createHistoryChart(container, history) {
     if (history.length === 1) {
       const note = document.createElement("p");
       note.className = "chart-note";
-      note.textContent = `${formatMonth(history[0].month)}: ${usd.format(history[0].totalUsd)}. The line appears once there are two months.`;
+      note.textContent = `${formatMonth(history[0].month)}: ${usd.format(history[0].totalUsd)}. This is your first month. A line needs two months, so it starts next month when you open ParWatch.`;
       container.append(note);
     }
   }
@@ -183,11 +184,23 @@ export function createHistoryChart(container, history) {
     { threshold: 0.35 },
   ).observe(container);
 
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     if (Math.round(container.clientWidth) === width) return;
     draw();
     if (!line) return;
     if (visible || prefersReducedMotion()) showLine();
     else hideLine();
-  }).observe(container);
+  });
+  observer.observe(container);
+
+  /** Redraws with new data. Returns nothing. */
+  return function update(nextHistory) {
+    if (JSON.stringify(nextHistory) === JSON.stringify(history)) return;
+    history = nextHistory;
+    cancelAnimationFrame(frame);
+    draw();
+    if (!line) return;
+    if (visible) animate();
+    else if (!prefersReducedMotion()) hideLine();
+  };
 }

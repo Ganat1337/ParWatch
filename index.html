@@ -58,6 +58,7 @@
           <a class="pill" href="#how">How it works</a>
           <a class="pill" href="#dashboard">Ledger</a>
           <a class="pill" href="#about">About</a>
+        <button id="install-btn" class="pill pill-install" type="button" hidden>Install app</button>
         </nav>
         <div class="header-live">
           <span id="exchange-rate" aria-live="polite"></span>
@@ -211,7 +212,7 @@
             <h2 id="history-title">Monthly USD history</h2>
             <span class="badge" id="history-badge" hidden></span>
           </div>
-          <p class="history-note">Monthly total in USD, saved on your first visit of each month. Last 12 saved months.</p>
+          <p class="history-note">Monthly total in USD. This month updates as you edit; past months stay fixed. Up to 12 months.</p>
           <div id="history-chart"></div>
         </section>
       </div>
@@ -276,6 +277,17 @@
       <p>Importing replaces your current list. Export it first if you want to keep it.</p>
       <button type="button" id="import-confirm-btn" class="btn btn-primary">Replace list</button>
       <button type="button" id="import-cancel-btn" class="btn btn-text" autofocus>Cancel</button>
+    </dialog>
+
+    <dialog id="install-dialog" class="sheet" aria-labelledby="install-title">
+      <h2 id="install-title">Install ParWatch</h2>
+      <ul class="install-steps">
+        <li><strong>Chrome or Edge (computer):</strong> click the install icon in the address bar, or look for "Install" in the browser menu.</li>
+        <li><strong>Android (Chrome):</strong> open the ⋮ menu, then choose "Install app" or "Add to Home screen".</li>
+        <li><strong>iPhone or iPad:</strong> tap Share, then "Add to Home Screen".</li>
+      </ul>
+      <p>If you don't see these options, ParWatch may already be installed, or this browser doesn't support installing it.</p>
+      <button type="button" class="btn btn-primary" autofocus>Got it</button>
     </dialog>
 
     <script type="module" src="js/main.js"></script>

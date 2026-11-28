@@ -1,5 +1,5 @@
 // js/history.js
-// One snapshot of the monthly USD total per calendar month (max 12).
+// One monthly USD total per calendar month (max 12).
 
 const HISTORY_KEY = "parwatch-spending-history";
 const MAX_MONTHS = 12;
@@ -33,19 +33,26 @@ export function toMonthKey(date) {
 }
 
 /**
- * Called once on page load. Adds a snapshot only if this month is newer
- * than the last saved one. An empty ledger records nothing, so a first
- * visit doesn't lock the month at $0.
+ * Keeps this month's snapshot equal to the current total. Called on page
+ * load and after every change. Past months are never touched.
+ * An empty ledger doesn't start a new month.
  */
 export function recordMonthlySnapshot(totalUsd, count, now = new Date()) {
   const history = loadHistory();
   const month = toMonthKey(now);
   const last = history.at(-1);
 
-  if (count === 0 || (last && last.month >= month)) return history;
+  // The device clock went backwards: leave the history alone.
+  if (last && last.month > month) return history;
+
+  const isCurrent = last?.month === month;
+  if (count === 0 && !isCurrent) return history;
 
   const rounded = Math.round(totalUsd * 100) / 100;
-  const next = [...history, { month, totalUsd: rounded }].slice(-MAX_MONTHS);
+  if (isCurrent && last.totalUsd === rounded) return history;
+
+  const past = isCurrent ? history.slice(0, -1) : history;
+  const next = [...past, { month, totalUsd: rounded }].slice(-MAX_MONTHS);
   localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
   return next;
 }

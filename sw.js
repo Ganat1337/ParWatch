@@ -5,7 +5,7 @@
 // fallback to the last saved rate.
 
 // Bump this when you add, remove or rename a file in SHELL.
-const CACHE_NAME = "parwatch-shell-v2";
+const CACHE_NAME = "parwatch-shell-v3";
 const FONT_CACHE = "parwatch-fonts-v1";
 
 const SHELL = [
