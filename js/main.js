@@ -17,9 +17,10 @@ import { buildForecast, toMonthKey } from "./forecast.js";
 import { createPaymentsChart } from "./chart.js";
 import {
   prefersReducedMotion,
-  createTypewriter,
+  createHeroIntro,
   setupScrollReveal,
   setupParallax,
+  setupStickyHeader,
 } from "./motion.js";
 import { registerServiceWorker, setupInstallButton } from "./pwa.js";
 
@@ -49,11 +50,15 @@ const totalEl = byId("total-egp");
 const yearlyEl = byId("yearly-egp");
 const liveTotalEl = byId("live-total");
 const rateNoticeEl = byId("rate-notice");
+const rateNoticeTextEl = byId("rate-notice-text");
+const rateRetryBtn = byId("rate-retry");
 const exchangeRateEl = byId("exchange-rate");
 const bannerEl = byId("renewal-banner");
 const tbody = byId("subscriptions-body");
 const tableWrap = document.querySelector(".table-scroll");
 const emptyStateEl = byId("empty-state");
+const emptyTitleEl = byId("empty-title");
+const emptyDescriptionEl = byId("empty-description");
 const searchInput = byId("search-input");
 const sortSelect = byId("sort-select");
 const chipsEl = byId("tag-chips");
@@ -85,6 +90,8 @@ const importIncomingEl = byId("import-incoming");
 const importConfirmBtn = byId("import-confirm-btn");
 const importCancelBtn = byId("import-cancel-btn");
 const backupMessageEl = byId("backup-message");
+const paymentsDeltaEl = byId("payments-delta");
+const paymentsBreakdownEl = byId("payments-breakdown");
 
 const root = document.documentElement;
 const hero = byId("hero");
@@ -261,22 +268,40 @@ function makeRow(row) {
 
 function renderTable() {
   const isEmpty = subscriptions.length === 0;
-  emptyStateEl.hidden = !isEmpty;
-  tableWrap.hidden = isEmpty;
+  const rows = isEmpty ? [] : getVisibleRows();
+  const hasNoMatches = !isEmpty && rows.length === 0;
+  const shouldShowEmpty = isEmpty || hasNoMatches;
+
+  emptyStateEl.hidden = !shouldShowEmpty;
+  tableWrap.hidden = shouldShowEmpty;
+  emptyStateEl.classList.toggle("is-filtered", hasNoMatches);
+  emptyStateEl.querySelector("svg").hidden = hasNoMatches;
+  emptyAddBtn.hidden = hasNoMatches;
   tbody.replaceChildren();
-  if (isEmpty) return;
-
-  const rows = getVisibleRows();
-
-  if (rows.length === 0) {
-    const tr = make("tr");
-    const td = makeCell("No subscriptions match your filters.");
-    td.colSpan = 5;
-    tr.append(td);
-    tbody.append(tr);
+  if (isEmpty) {
+    emptyTitleEl.textContent = "No subscriptions yet";
+    emptyDescriptionEl.textContent =
+      "Add your first subscription to see your monthly total and upcoming renewals.";
     return;
   }
 
+  if (hasNoMatches) {
+    const query = searchText.trim();
+    if (query) {
+      emptyTitleEl.textContent = `No matches for "${query}".`;
+      emptyDescriptionEl.textContent =
+        "Try a different name or category.";
+    } else {
+      emptyTitleEl.textContent = "No subscriptions match this category.";
+      emptyDescriptionEl.textContent =
+        "Try another category or choose All.";
+    }
+    return;
+  }
+
+  emptyTitleEl.textContent = "No subscriptions yet";
+  emptyDescriptionEl.textContent =
+    "Add your first subscription to see your monthly total and upcoming renewals.";
   tbody.append(...rows.map(makeRow));
   enteringId = null; // animate only once
 }
@@ -311,6 +336,20 @@ function renderChips() {
 // ---------- Totals, rate, banner, simulator ----------
 
 function renderTotals() {
+  if (!rateLoaded) {
+    totalEl.replaceChildren(
+      make("span", "skeleton skeleton-money"),
+      make("span", "visually-hidden", "Loading monthly total"),
+    );
+    yearlyEl.replaceChildren(make("span", "skeleton skeleton-yearly"));
+    liveTotalEl.replaceChildren(
+      "Monthly ",
+      make("span", "skeleton skeleton-live-total"),
+      make("span", "visually-hidden", "Loading monthly total"),
+    );
+    return;
+  }
+
   const monthly = rateInfo
     ? usdToEgp(getMonthlyTotalUsd(subscriptions), rateInfo.rate)
     : null;
@@ -333,8 +372,9 @@ function renderRate() {
   if (!rateInfo) {
     exchangeRateEl.textContent = "Rate unavailable";
     exchangeRateEl.classList.add("is-unavailable");
-    rateNoticeEl.textContent =
-      "Couldn't get the exchange rate right now. Prices are shown in USD only.";
+    rateNoticeTextEl.textContent =
+      "Couldn't refresh the rate — no last known rate is available.";
+    rateRetryBtn.hidden = false;
     rateNoticeEl.hidden = false;
     return;
   }
@@ -342,9 +382,13 @@ function renderRate() {
   exchangeRateEl.textContent = `1 USD = ${rateInfo.rate.toFixed(2)} EGP`;
 
   if (rateInfo.isStale) {
-    rateNoticeEl.textContent = `Couldn't refresh the rate. Showing the last saved rate from ${rateInfo.date}.`;
+    rateNoticeTextEl.textContent =
+      `Couldn't refresh the rate — showing the last known rate: ${rateInfo.rate.toFixed(2)} EGP.`;
+    rateRetryBtn.hidden = false;
     rateNoticeEl.hidden = false;
   } else {
+    rateNoticeTextEl.textContent = "";
+    rateRetryBtn.hidden = true;
     rateNoticeEl.hidden = true;
   }
 }
@@ -388,9 +432,126 @@ function renderBanner() {
     return;
   }
 
-  const parts = soon.map((row) => `${row.sub.name} (${formatDays(row.days)})`);
-  bannerEl.textContent = `Renewing soon: ${parts.join(", ")}`;
+  const icon = make("span", "renewal-icon");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const clock = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  clock.setAttribute("cx", "12");
+  clock.setAttribute("cy", "12");
+  clock.setAttribute("r", "8");
+  const hands = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  hands.setAttribute("d", "M12 7v5l3 2");
+  svg.append(clock, hands);
+  icon.append(svg);
+
+  const first = soon[0];
+  const message = make("span", "renewal-message");
+  const name = make("strong", "", first.sub.name);
+  const egp = rateInfo
+    ? ` (≈${formatEgp(usdToEgp(first.sub.priceUsd, rateInfo.rate))})`
+    : "";
+  message.append(
+    name,
+    ` renews ${formatDays(first.days)} — $${first.sub.priceUsd.toFixed(2)}${egp}`,
+  );
+  if (soon.length > 1) {
+    message.append(make("span", "renewal-more", `+${soon.length - 1} more`));
+  }
+
+  bannerEl.replaceChildren(icon, message);
   bannerEl.hidden = false;
+}
+
+function getLastMonthTotalUsd(today = new Date()) {
+  const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const previousMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  let total = 0;
+
+  for (const sub of subscriptions) {
+    const upcoming = getNextRenewal(sub, today);
+    const monthsPerCycle = sub.cycle === "yearly" ? 12 : 1;
+    const previousYearMonth =
+      upcoming.getFullYear() * 12 + upcoming.getMonth() - monthsPerCycle;
+    const previousYear = Math.floor(previousYearMonth / 12);
+    const previousMonthIndex = previousYearMonth % 12;
+    const lastDay = new Date(previousYear, previousMonthIndex + 1, 0).getDate();
+    const previousRenewal = new Date(
+      previousYear,
+      previousMonthIndex,
+      Math.min(upcoming.getDate(), lastDay),
+    );
+
+    if (previousRenewal >= previousMonth && previousRenewal < currentMonth) {
+      total += sub.priceUsd;
+    }
+  }
+
+  return total;
+}
+
+function renderChartContext(forecast) {
+  const currentTotal = forecast[0]?.totalUsd ?? 0;
+  const lastMonthTotal = getLastMonthTotalUsd();
+  paymentsDeltaEl.classList.remove("is-up", "is-down");
+
+  if (lastMonthTotal === 0 && currentTotal > 0) {
+    paymentsDeltaEl.textContent = "New vs last mo";
+    paymentsDeltaEl.classList.add("is-up");
+  } else {
+    const change =
+      lastMonthTotal === 0
+        ? 0
+        : Math.round(((currentTotal - lastMonthTotal) / lastMonthTotal) * 100);
+    const sign = change > 0 ? "+" : "";
+    paymentsDeltaEl.textContent = `${sign}${change}% vs last mo`;
+    paymentsDeltaEl.classList.add(change > 0 ? "is-up" : "is-down");
+  }
+
+  const totalsByTag = new Map();
+  for (const sub of subscriptions) {
+    const tag = getTag(sub);
+    totalsByTag.set(
+      tag,
+      (totalsByTag.get(tag) ?? 0) + toMonthlyUsd(sub.priceUsd, sub.cycle),
+    );
+  }
+
+  const monthlyTotal = getMonthlyTotalUsd(subscriptions);
+  const categories = [...totalsByTag].sort((a, b) => b[1] - a[1]);
+  const heading = make("h3", "breakdown-title", "Monthly by category");
+
+  if (categories.length === 0) {
+    paymentsBreakdownEl.replaceChildren(
+      heading,
+      make("p", "breakdown-empty", "Add subscriptions to see category totals."),
+    );
+    return;
+  }
+
+  const list = make("ul", "category-breakdown");
+  for (const [tag, amount] of categories) {
+    const percentage = monthlyTotal > 0 ? (amount / monthlyTotal) * 100 : 0;
+    const item = make("li", "category-row");
+    const details = make("div", "category-details");
+    details.append(
+      make("span", "category-name", tag),
+      make("span", "category-percentage", `${percentage.toFixed(0)}%`),
+    );
+    const meter = make("div", "category-meter");
+    meter.setAttribute("role", "progressbar");
+    meter.setAttribute("aria-label", `${tag}: ${percentage.toFixed(0)}% of monthly total`);
+    meter.setAttribute("aria-valuemin", "0");
+    meter.setAttribute("aria-valuemax", "100");
+    meter.setAttribute("aria-valuenow", percentage.toFixed(0));
+    const fill = make("span", "category-meter-fill");
+    fill.style.width = `${percentage}%`;
+    meter.append(fill);
+    item.append(details, meter);
+    list.append(item);
+  }
+
+  paymentsBreakdownEl.replaceChildren(heading, list);
 }
 
 function renderForecast() {
@@ -398,6 +559,7 @@ function renderForecast() {
 
   if (updateChart) updateChart(forecast);
   else updateChart = createPaymentsChart(byId("payments-chart"), forecast);
+  renderChartContext(forecast);
 }
 
 function render() {
@@ -624,7 +786,7 @@ function confirmImport() {
 
 // ---------- Hero + header navigation ----------
 
-const startTypewriter = createTypewriter(byId("hero-title"));
+const startHeroIntro = createHeroIntro(byId("hero-title"));
 
 function isHeroVisible() {
   return (
@@ -636,7 +798,7 @@ function isHeroVisible() {
 function expandHero() {
   hero.classList.add("is-expanded");
   brandLink.setAttribute("aria-expanded", "true");
-  startTypewriter();
+  startHeroIntro();
 }
 
 function scrollToElement(element) {
@@ -680,7 +842,7 @@ function setupNavigation() {
   }
 
   brandLink.setAttribute("aria-expanded", String(isHeroVisible()));
-  if (isHeroVisible()) startTypewriter();
+  if (isHeroVisible()) startHeroIntro();
 }
 
 // ---------- Events ----------
@@ -720,15 +882,34 @@ async function init() {
   setupNavigation();
 
   setupScrollReveal(
-    document.querySelectorAll("#how, .overview, #subscriptions, #payments, #about"),
+    document.querySelectorAll("#how, #summary, #subscriptions, #payments, #about"),
   );
   setupParallax(document.querySelector(".hero-top"));
+  setupStickyHeader(byId("site-header"));
   registerServiceWorker();
   setupInstallButton(byId("install-btn"), byId("install-dialog"));
 
-  rateInfo = await getUsdToEgpRate(); // network, can take a while
-  rateLoaded = true;
-  render(); // now fill in EGP values and the total
+  await refreshRate(); // network, can take a while
 }
+
+async function refreshRate() {
+  rateInfo = null;
+  rateLoaded = false;
+  rateRetryBtn.disabled = true;
+  render();
+
+  try {
+    rateInfo = await getUsdToEgpRate();
+  } catch (error) {
+    console.error("ParWatch: could not refresh the exchange rate.", error);
+    rateInfo = null;
+  } finally {
+    rateLoaded = true;
+    rateRetryBtn.disabled = false;
+    render();
+  }
+}
+
+rateRetryBtn.addEventListener("click", refreshRate);
 
 init();
