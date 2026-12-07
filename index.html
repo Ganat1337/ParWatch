@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ParWatch — USD subscriptions in EGP</title>
+    <title>ParWatch | USD subscriptions in EGP</title>
     <meta name="description" content="Track your USD subscriptions in Egyptian pounds. No account, saved only on your device." />
 
     <!--
@@ -28,7 +28,7 @@
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="ParWatch — USD subscriptions in EGP" />
+    <meta property="og:title" content="ParWatch | USD subscriptions in EGP" />
     <meta property="og:description" content="See what your dollar subscriptions really cost in Egyptian pounds." />
     <meta property="og:url" content="https://ganat1337.github.io/ParWatch/" />
     <meta property="og:image" content="https://ganat1337.github.io/ParWatch/assets/og-image.png" />
@@ -61,8 +61,13 @@
         <button id="install-btn" class="pill pill-install" type="button" hidden>Install app</button>
         </nav>
         <div class="header-live">
-          <span id="exchange-rate" aria-live="polite"></span>
-          <span class="live-pill" id="live-total">Monthly ≈ —</span>
+          <span id="exchange-rate" aria-live="polite">
+            <span class="skeleton skeleton-rate" aria-hidden="true"></span>
+            <span class="visually-hidden">Loading rate…</span>
+          </span>
+          <span class="live-pill" id="live-total">
+            Monthly <span class="skeleton skeleton-live-total" aria-hidden="true"></span>
+          </span>
         </div>
       </div>
     </header>
@@ -72,34 +77,39 @@
         <section class="hero-top" aria-labelledby="hero-title">
           <span class="pointer-glow" aria-hidden="true"></span>
           <div class="hero-copy">
-            <p class="eyebrow">USD → EGP · Subscription Ledger</p>
             <h1 id="hero-title" class="is-pending">Watch every subscription. Own every pound.</h1>
             <p class="hero-lead">
-              Live mid-market rates, renewal alerts, and a true monthly total — no bank login required.
+              Live mid-market rates, renewal alerts, and a true monthly total. No bank login required.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary btn-hero" id="start-btn" href="#dashboard">Start tracking</a>
-              <a class="btn btn-ghost btn-hero" href="#how">See how it works</a>
+              <span class="trust-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+                No bank login required
+              </span>
             </div>
           </div>
 
           <div class="hero-visual" aria-hidden="true">
-            <svg class="orbit" viewBox="0 0 320 320">
-              <circle class="orbit-outer" cx="160" cy="160" r="120" />
-              <circle class="orbit-inner" cx="160" cy="160" r="86" />
-              <g class="coin coin-usd">
-                <circle cx="110" cy="110" r="30" />
-                <text x="110" y="117">$</text>
-              </g>
-              <g class="coin coin-egp">
-                <circle cx="215" cy="150" r="22" />
-                <text x="215" y="155">E£</text>
-              </g>
-              <g class="coin coin-dot">
-                <circle cx="170" cy="220" r="16" />
-              </g>
-              <path class="orbit-link" d="M110 110L215 150" />
-            </svg>
+            <div class="receipt-wrap">
+              <div class="printer-slot"></div>
+              <div class="receipt-paper">
+                <div class="receipt-title">PARWATCH LEDGER</div>
+                <div class="r-row"><span>STEAM</span><span>$50.00</span></div>
+                <div class="r-row"><span>CLOUD</span><span>$20.00</span></div>
+                <div class="r-row"><span>GANAT / YR</span><span>$120.00</span></div>
+                <div class="r-divider"></div>
+                <div class="r-row r-total"><span>TOTAL / MO</span><span>4,314 EGP</span></div>
+                <div class="receipt-stamp">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12.5 10 17 19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -110,19 +120,16 @@
           </div>
           <ol class="steps">
             <li class="glass step">
-              <span class="step-index">01</span>
               <h3>Add</h3>
               <p>Log each USD subscription, cycle, and renewal date.</p>
             </li>
             <li class="glass step">
-              <span class="step-index">02</span>
               <h3>Convert</h3>
               <p>Live mid-market rates turn it into real EGP, instantly.</p>
             </li>
             <li class="glass step">
-              <span class="step-index">03</span>
               <h3>Track</h3>
-              <p>Renewals, trends, and totals — always current.</p>
+              <p>Renewals, trends, and totals stay current.</p>
             </li>
           </ol>
         </section>
@@ -132,14 +139,20 @@
         <div class="overview">
           <section id="summary" class="ledger">
             <h2>Monthly total</h2>
-            <p id="total-egp" class="money">—</p>
+            <p id="total-egp" class="money">
+              <span class="skeleton skeleton-money" aria-hidden="true"></span>
+              <span class="visually-hidden">Loading monthly total</span>
+            </p>
             <dl class="yearly">
               <dt>Yearly projection</dt>
-              <dd id="yearly-egp" class="money">—</dd>
+              <dd id="yearly-egp" class="money">Unavailable</dd>
             </dl>
-            <p id="rate-notice" role="status" hidden></p>
+            <p id="rate-notice" role="status" hidden>
+              <span id="rate-notice-text"></span>
+              <button id="rate-retry" class="btn btn-ghost btn-small" type="button" hidden>Retry</button>
+            </p>
             <p class="summary-note">
-              Estimated with mid-market rates, not your bank's rate.
+              Estimated with mid-market rates, not a bank rate.
             </p>
           </section>
 
@@ -148,8 +161,8 @@
             <label for="sim-input">If 1 USD cost this many EGP</label>
             <input type="number" id="sim-input" class="money" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 60" />
             <dl>
-              <div><dt>Monthly</dt><dd id="sim-monthly" class="money">—</dd></div>
-              <div><dt>Yearly</dt><dd id="sim-yearly" class="money">—</dd></div>
+              <div><dt>Monthly</dt><dd id="sim-monthly" class="money">Unavailable</dd></div>
+              <div><dt>Yearly</dt><dd id="sim-yearly" class="money">Unavailable</dd></div>
             </dl>
             <p id="sim-note" role="status">A preview only. Nothing is saved.</p>
           </section>
@@ -178,43 +191,50 @@
           <p id="backup-message" role="status" hidden></p>
         </section>
 
-        <section id="subscriptions" class="ledger" aria-label="Subscriptions">
-          <div class="table-scroll">
-            <table id="subscriptions-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Price</th>
-                  <th>In EGP</th>
-                  <th>Renews</th>
-                  <th><span class="visually-hidden">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody id="subscriptions-body">
-                <!-- rows added by JS -->
-              </tbody>
-            </table>
-          </div>
-          <div id="empty-state" hidden>
-            <svg viewBox="0 0 120 140" aria-hidden="true">
-              <path class="receipt-paper" d="M24 10h72v120l-9-7-9 7-9-7-9 7-9-7-9 7-9-7-9 7z" />
-              <path class="receipt-lines" d="M38 34h44M38 52h28M74 52h8M38 68h22M74 68h8M38 84h32M74 84h8" />
-              <circle class="receipt-badge" cx="88" cy="108" r="18" />
-              <path class="receipt-plus" d="M88 99v18M79 108h18" />
-            </svg>
-            <p>No subscriptions yet.</p>
-            <button id="empty-add-btn" class="btn btn-primary" type="button">+ Add your first subscription</button>
-          </div>
-        </section>
+        <div class="dashboard-content">
+          <section id="subscriptions" class="ledger" aria-label="Subscriptions">
+            <div class="table-scroll">
+              <table id="subscriptions-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>In EGP</th>
+                    <th>Renews</th>
+                    <th><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="subscriptions-body">
+                  <!-- rows added by JS -->
+                </tbody>
+              </table>
+            </div>
+            <div id="empty-state" aria-live="polite" hidden>
+              <svg viewBox="0 0 120 140" aria-hidden="true">
+                <path class="receipt-paper" d="M24 10h72v120l-9-7-9 7-9-7-9 7-9-7-9 7-9-7-9 7z" />
+                <path class="receipt-lines" d="M38 34h44M38 52h28M74 52h8M38 68h22M74 68h8M38 84h32M74 84h8" />
+                <circle class="receipt-badge" cx="88" cy="108" r="18" />
+                <path class="receipt-plus" d="M88 99v18M79 108h18" />
+              </svg>
+              <p id="empty-title">No subscriptions yet</p>
+              <p id="empty-description">Add your first subscription to see your monthly total and upcoming renewals.</p>
+              <button id="empty-add-btn" class="btn btn-primary" type="button">+ Add subscription</button>
+            </div>
+          </section>
 
-        <section id="payments" class="ledger" aria-labelledby="payments-title">
-          <h2 id="payments-title">Upcoming payments (next 12 months)</h2>
-          <p class="payments-note">
-            In USD, by renewal date. This month counts only what's due from today.
-            Assumes your subscriptions and prices stay the same.
-          </p>
-          <div id="payments-chart"></div>
-        </section>
+          <section id="payments" class="ledger" aria-labelledby="payments-title">
+            <div class="payments-heading">
+              <h2 id="payments-title">Upcoming payments (next 12 months)</h2>
+              <span id="payments-delta" class="delta-badge" aria-live="polite"></span>
+            </div>
+            <p class="payments-note">
+              In USD, by renewal date. This month counts renewals due from today.
+              Assumes your subscriptions and prices stay the same.
+            </p>
+            <div id="payments-chart"></div>
+            <div id="payments-breakdown"></div>
+          </section>
+        </div>
       </div>
 
       <section id="about" aria-labelledby="about-title">
@@ -230,9 +250,9 @@
 
     <footer>
       <p>
-        Built by Ganat1337 ·
-        <a href="https://github.com/Ganat1337/ParWatch" rel="noopener">GitHub repository</a>
-        · Last updated <time datetime="2026-11-28">28 November 2026</time>
+        Built by Ganat1337<br />
+        <a href="https://github.com/Ganat1337/ParWatch" rel="noopener">GitHub repository</a><br />
+        Last updated <time datetime="2026-11-28">28 November 2026</time>
       </p>
     </footer>
 
